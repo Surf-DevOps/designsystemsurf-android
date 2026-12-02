@@ -837,4 +837,19 @@
     <string name="compre_ganhe_trocar_numero_title">Trocar número</string>
     <string name="home_compre_ganhe_description">Suas compras viram mais internet no seu plano</string>
     <string name="home_compre_ganhe_title">COMPRE E GANHE</string>
+
+    <!-- Programada: pop-up de insucesso, troca de cartão e histórico -->
+    <string name="recurrence_failure_popup_message_format">Não foi possível renovar sua oferta programada no cartão final %1$s.</string>
+    <string name="recurrence_failure_popup_message">Não foi possível renovar sua oferta programada.</string>
+    <string name="recurrence_failure_popup_other_card">Renove sua oferta em outro cartão</string>
+    <string name="recurrence_failure_popup_generate_pix">Gerar Pix de pagamento</string>
+    <string name="recurrence_failure_popup_close">Fechar</string>
+    <string name="recurrence_failure_pix_already_generated_format">Você já gerou um Pix para renovar sua oferta. Ele vale até %1$s. Assim que o pagamento for confirmado, sua oferta será renovada.</string>
+    <string name="scheduled_card_cooldown_format">Você poderá trocar o cartão da programada a partir de %1$s.</string>
+    <string name="scheduled_card_cooldown">A troca do cartão da programada só pode ser feita a cada 30 dias.</string>
+    <string name="scheduled_card_pix_pending">Há um Pix pendente para a sua programada. Assim que ele for resolvido, a troca de cartão será liberada.</string>
+    <string name="scheduled_card_paused_sms">Para trocar o cartão da programada, use o link que enviamos por SMS.</string>
+    <string name="recurrence_history_card_changed_title">Alteração de cartão da programada</string>
+    <string name="recurrence_history_card_changed_description">A cobrança da sua programada passou para outro cartão.</string>
+    <string name="recurrence_history_billing_day_changed_title">Alteração de data da programada</string>
 </resources>

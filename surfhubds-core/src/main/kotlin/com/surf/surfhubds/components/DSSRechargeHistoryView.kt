@@ -68,6 +68,31 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
         val transacoes: List<Transacao> = emptyList(),
     )
 
+    /**
+     * Evento da recarga programada (`GET /recorrencias/{id}/eventos`). O histórico mostra só
+     * troca de cartão (`CARD_CHANGED`) e troca de data (`BILLING_DAY_CHANGED`); renovações já
+     * aparecem como recarga ("Renovação de programada"), e os demais tipos são ignorados.
+     */
+    data class RecurrenceEvent(
+        val eventType: String,
+        val description: String,
+        val createdAt: String,
+    )
+
+    /** Linha do histórico: uma recarga do relatório ou um evento da programada. */
+    private sealed class HistoryItem {
+        data class Recharge(val transacao: Transacao) : HistoryItem()
+        data class Event(val event: RecurrenceEvent, val date: Date) : HistoryItem()
+    }
+
+    /** Mês exibido no seletor. `key` = ano * 12 + mês (null quando não há data legível). */
+    private data class Section(
+        val key: Int?,
+        val mes: String,
+        val title: String,
+        val items: List<HistoryItem>,
+    )
+
     /** Callback equivalente ao delegate `didChangeMonth`. */
     var onMonthChange: ((month: String) -> Unit)? = null
 
@@ -94,6 +119,8 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
     // MARK: - Estado
 
     private var monthGroups: List<MonthGroup> = emptyList()
+    private var recurrenceEvents: List<RecurrenceEvent> = emptyList()
+    private var sections: List<Section> = emptyList()
     private var currentIndex: Int = 0
 
     // MARK: - UI
@@ -165,9 +192,28 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
     fun configure(items: List<MonthGroup>, validityDaysByPlan: Map<Int, Int> = emptyMap()) {
         monthGroups = items
         this.validityDaysByPlan = validityDaysByPlan
+        sections = buildSections()
         currentIndex = 0
         renderCurrentMonth()
     }
+
+    /**
+     * Mescla os eventos da programada aos meses do histórico, por `createdAt`. Eventos de
+     * tipo não exibido ou com data ilegível são ignorados. Lista vazia volta ao histórico só
+     * de recargas. Mantém o mês que está na tela, quando ele continua existindo.
+     */
+    fun setRecurrenceEvents(events: List<RecurrenceEvent>) {
+        val shownKey = sections.getOrNull(currentIndex)?.key
+        recurrenceEvents = events
+        sections = buildSections()
+        val keep = shownKey?.let { key -> sections.indexOfFirst { it.key == key } } ?: -1
+        currentIndex = if (keep >= 0) keep else 0
+        renderCurrentMonth()
+    }
+
+    /** `true` quando há algo para mostrar (recargas ou eventos exibíveis). */
+    val hasContent: Boolean
+        get() = sections.any { it.items.isNotEmpty() }
 
     private fun validityDays(item: Transacao): Int {
         val coPlano = item.coPlano ?: return FALLBACK_VALIDITY_DAYS
@@ -180,20 +226,24 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
          * do portfólio). Mantém o comportamento anterior em vez de esconder a linha.
          */
         const val FALLBACK_VALIDITY_DAYS = 30
+
+        private const val EVENT_CARD_CHANGED = "CARD_CHANGED"
+        private const val EVENT_BILLING_DAY_CHANGED = "BILLING_DAY_CHANGED"
+        private val SUPPORTED_EVENT_TYPES = setOf(EVENT_CARD_CHANGED, EVENT_BILLING_DAY_CHANGED)
     }
 
     // MARK: - Lógica de mês
 
     private fun shiftMonth(offset: Int) {
         val candidate = currentIndex + offset
-        if (candidate < 0 || candidate >= monthGroups.size) return
+        if (candidate < 0 || candidate >= sections.size) return
         currentIndex = candidate
         renderCurrentMonth()
-        onMonthChange?.invoke(monthGroups[currentIndex].mes)
+        onMonthChange?.invoke(sections[currentIndex].mes)
     }
 
     private fun renderCurrentMonth() {
-        if (monthGroups.isEmpty()) {
+        if (sections.isEmpty()) {
             monthHeaderView.setTitle("")
             monthHeaderView.setPreviousEnabled(false)
             monthHeaderView.setNextEnabled(false)
@@ -201,14 +251,99 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             return
         }
 
-        val group = monthGroups[currentIndex]
-        monthHeaderView.setTitle(monthTitle(group))
-        monthHeaderView.setPreviousEnabled(currentIndex < monthGroups.size - 1)
+        currentIndex = currentIndex.coerceIn(0, sections.size - 1)
+        val section = sections[currentIndex]
+        monthHeaderView.setTitle(section.title)
+        monthHeaderView.setPreviousEnabled(currentIndex < sections.size - 1)
         monthHeaderView.setNextEnabled(currentIndex > 0)
-        rebuildList(group.transacoes)
+        rebuildList(section.items)
     }
 
-    private fun rebuildList(items: List<Transacao>) {
+    /**
+     * Sem eventos, as seções são exatamente os meses do relatório, na ordem dele (o
+     * comportamento de antes). Com eventos, cada evento entra no mês da sua data (criando o
+     * mês se preciso), os meses ficam em ordem decrescente e os itens de um mês que recebeu
+     * eventos ficam ordenados por data decrescente.
+     */
+    private fun buildSections(): List<Section> {
+        val base = mutableListOf<Section>()
+        var lastKey: Int? = null
+        for (group in monthGroups) {
+            val key = monthKey(group) ?: lastKey
+            if (key != null) lastKey = key
+            base += Section(
+                key = key,
+                mes = group.mes,
+                title = monthTitle(group),
+                items = group.transacoes.map { HistoryItem.Recharge(it) },
+            )
+        }
+
+        val events = recurrenceEvents.mapNotNull { event ->
+            if (event.eventType.uppercase(Locale.ROOT) !in SUPPORTED_EVENT_TYPES) return@mapNotNull null
+            val date = DateParser.parse(event.createdAt) ?: return@mapNotNull null
+            HistoryItem.Event(event, date)
+        }
+        if (events.isEmpty()) return base
+
+        val byKey = events.groupBy { keyOf(it.date) }
+        val merged = base.map { section ->
+            val extra = section.key?.let { byKey[it] }.orEmpty()
+            if (extra.isEmpty()) section else section.copy(items = sortByDateDesc(section.items + extra))
+        }.toMutableList()
+        // Um mês com várias seções do relatório (raro) recebe os eventos só na primeira.
+        val usedKeys = merged.mapNotNull { it.key }.toSet()
+        byKey.filterKeys { it !in usedKeys }.forEach { (key, items) ->
+            val date = items.first().date
+            merged += Section(
+                key = key,
+                mes = monthName(date),
+                title = monthTitle(date),
+                items = sortByDateDesc(items),
+            )
+        }
+        return dedupeEvents(merged).sortedByDescending { it.key ?: Int.MAX_VALUE }
+    }
+
+    /** Garante que nenhum evento apareça em dois meses com a mesma chave. */
+    private fun dedupeEvents(list: List<Section>): List<Section> {
+        val seen = mutableSetOf<Int>()
+        return list.map { section ->
+            val key = section.key ?: return@map section
+            if (seen.add(key)) section
+            else section.copy(items = section.items.filterIsInstance<HistoryItem.Recharge>())
+        }
+    }
+
+    private fun sortByDateDesc(items: List<HistoryItem>): List<HistoryItem> =
+        items.sortedByDescending { item ->
+            when (item) {
+                is HistoryItem.Event -> item.date.time
+                is HistoryItem.Recharge -> DateParser.parse(item.transacao.dtExecucao)?.time ?: Long.MIN_VALUE
+            }
+        }
+
+    private fun monthKey(group: MonthGroup): Int? =
+        group.transacoes.firstNotNullOfOrNull { DateParser.parse(it.dtExecucao) }?.let { keyOf(it) }
+
+    private fun keyOf(date: Date): Int {
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo")).apply { time = date }
+        return cal.get(Calendar.YEAR) * 12 + cal.get(Calendar.MONTH)
+    }
+
+    private fun monthName(date: Date): String =
+        SimpleDateFormat("MMMM", Locale("pt", "BR"))
+            .apply { timeZone = TimeZone.getTimeZone("America/Sao_Paulo") }
+            .format(date)
+
+    private fun monthTitle(date: Date): String {
+        val name = monthName(date)
+        val capitalized = if (name.isEmpty()) name else name.substring(0, 1).uppercase(Locale("pt", "BR")) + name.substring(1)
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("America/Sao_Paulo")).apply { time = date }
+        return "$capitalized/${String.format(Locale.getDefault(), "%02d", cal.get(Calendar.YEAR) % 100)}"
+    }
+
+    private fun rebuildList(items: List<HistoryItem>) {
         if (items.isEmpty()) {
             emptyStateLabel.visibility = View.VISIBLE
             recyclerView.visibility = View.GONE
@@ -236,9 +371,9 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
 
     private inner class HistoryAdapter : RecyclerView.Adapter<RowViewHolder>() {
 
-        private var items: List<Transacao> = emptyList()
+        private var items: List<HistoryItem> = emptyList()
 
-        fun submit(newItems: List<Transacao>) {
+        fun submit(newItems: List<HistoryItem>) {
             items = newItems
             notifyDataSetChanged()
         }
@@ -255,7 +390,11 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
         override fun onBindViewHolder(holder: RowViewHolder, position: Int) {
             val topMargin = if (position == 0) 0 else 12f.dpToPx(holder.itemView.context)
             (holder.itemView.layoutParams as? RecyclerView.LayoutParams)?.topMargin = topMargin
-            holder.row.configure(items[position], validityDays(items[position]), showsValueFor(items[position]))
+            when (val item = items[position]) {
+                is HistoryItem.Recharge ->
+                    holder.row.configure(item.transacao, validityDays(item.transacao), showsValueFor(item.transacao))
+                is HistoryItem.Event -> holder.row.configure(item.event, item.date)
+            }
         }
 
         override fun getItemCount(): Int = items.size
@@ -474,10 +613,37 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
         }
 
         fun configure(item: Transacao, validityDays: Int, showsValue: Boolean) {
+            // A view é reciclada: uma linha que mostrou evento volta ao ícone de recarga.
+            iconImageView.setImageDrawable(loadDrawable(context, "ic_arrow_up"))
+            validityLabel.visibility = View.VISIBLE
             titleLabel.text = RechargeHistoryItemPresenter.title(context, item)
             relativeTimeLabel.text = RechargeHistoryItemPresenter.relativeTime(item)
             descriptionLabel.text = RechargeHistoryItemPresenter.description(context, item, showsValue)
             validityLabel.text = RechargeHistoryItemPresenter.validity(context, item, validityDays)
+        }
+
+        fun configure(event: RecurrenceEvent, date: Date) {
+            val isCardChange = event.eventType.uppercase(Locale.ROOT) == EVENT_CARD_CHANGED
+            iconImageView.setImageDrawable(
+                loadDrawable(context, if (isCardChange) "dss_creditcard" else "dss_ic_calendar_clock"),
+            )
+            titleLabel.text = if (isCardChange) {
+                AppStrings.brand(context, "recurrence_history_card_changed_title", "Alteração de cartão da programada")
+            } else {
+                AppStrings.brand(context, "recurrence_history_billing_day_changed_title", "Alteração de data da programada")
+            }
+            descriptionLabel.text = if (isCardChange) {
+                AppStrings.brand(
+                    context,
+                    "recurrence_history_card_changed_description",
+                    "A cobrança da sua programada passou para outro cartão.",
+                )
+            } else {
+                event.description
+            }
+            relativeTimeLabel.text = RechargeHistoryItemPresenter.relativeTime(date)
+            validityLabel.text = ""
+            validityLabel.visibility = View.GONE
         }
 
         override fun applyTheme(theme: Theme) { refresh() }
@@ -605,6 +771,10 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
 
         fun relativeTime(item: Transacao): String {
             val executionDate = DateParser.parse(item.dtExecucao) ?: return ""
+            return relativeTime(executionDate)
+        }
+
+        fun relativeTime(executionDate: Date): String {
             val nowMillis = Calendar.getInstance().timeInMillis
             val diffMillis = max(0L, nowMillis - executionDate.time)
 

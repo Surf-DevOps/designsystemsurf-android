@@ -230,16 +230,28 @@ class DSSScheduledCardBottomSheet : BottomSheetDialogFragment() {
     /** Atualiza a recorrência e os cartões exibidos (ex.: após o app recarregar os dados). */
     fun setData(recurrence: RecurrenceModel?, cards: List<CardModel>) {
         this.recurrence = recurrence
-        this.cards = cards
-        messageLabel?.visibility = View.GONE
-        renderData()
+        updateCards(cards)
     }
 
-    /** Atualiza apenas os cartões exibidos. */
+    /**
+     * Atualiza apenas os cartões exibidos (ex.: após "Adicionar cartão" com o sheet aberto).
+     * Um cartão que não estava na lista anterior passa a ser o selecionado — é o que o
+     * usuário acabou de cadastrar; senão, mantém a seleção atual.
+     */
     fun setCards(cards: List<CardModel>) {
-        this.cards = cards
+        updateCards(cards)
+    }
+
+    private fun updateCards(newCards: List<CardModel>) {
+        val previousIds = cards.map { it.cardId }.toSet()
+        val previousSelectedId = selectedIndex?.let { cards.getOrNull(it)?.cardId }
+        val addedId = if (previousIds.isEmpty()) null
+            else newCards.firstOrNull { it.cardId !in previousIds }?.cardId
+        cards = newCards
+        // Antes do onCreateView só guarda os dados; a criação da view renderiza.
+        if (view == null) return
         messageLabel?.visibility = View.GONE
-        renderData()
+        renderData(preferredCardId = addedId ?: previousSelectedId)
     }
 
     /** Liga/desliga o estado de carregamento do botão de confirmação. */
@@ -268,14 +280,17 @@ class DSSScheduledCardBottomSheet : BottomSheetDialogFragment() {
 
     // MARK: - Render
 
-    private fun renderData() {
+    /** @param preferredCardId cartão a manter selecionado, se ainda estiver na lista. */
+    private fun renderData(preferredCardId: String? = null) {
         if (cards.isEmpty()) {
             showMessage(AppStrings.brand(requireContext(), "scheduled_card_no_cards", "Nenhum cartão cadastrado."))
             return
         }
-        // Pré-seleciona o cartão da programada (com recorrência) ou o default.
+        // Pré-seleciona o cartão preferido, o da programada (com recorrência) ou o default.
+        val preferredIndex = preferredCardId?.let { id -> cards.indexOfFirst { it.cardId == id } } ?: -1
         val scheduledIndex = cards.indexOfFirst { it.hasRecurrence }
         selectedIndex = when {
+            preferredIndex >= 0 -> preferredIndex
             scheduledIndex >= 0 -> scheduledIndex
             cards.indexOfFirst { it.isDefault } >= 0 -> cards.indexOfFirst { it.isDefault }
             else -> 0

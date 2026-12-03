@@ -39,6 +39,13 @@ data class PixPaymentConfig(
     val pixCode: String,
     val title: String = "Quase lá!",
     val subtitle: String = "Faça o pagamento do código Pix para finalizar sua recarga",
+    /** Rótulo da 1ª coluna do resumo; nulo mantém "Número". Ex.: "Grupo" na recarga em grupo. */
+    val numberLabel: String? = null,
+    /**
+     * `true` pinta o "Copiar código" e o aviso com os tokens da brand (`primaryButton`/`error`)
+     * em vez do vermelho literal herdado do iOS. Padrão `false` para não mudar telas existentes.
+     */
+    val useBrandColors: Boolean = false,
 )
 
 /**
@@ -140,6 +147,7 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
     }
 
     private var currentPixCode: String = ""
+    private var useBrandColors = false
     private val handler = Handler(Looper.getMainLooper())
 
     private companion object {
@@ -206,6 +214,8 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
         titleLabel.text = config.title
         subtitleLabel.text = config.subtitle
 
+        useBrandColors = config.useBrandColors
+        config.numberLabel?.let { resumeCard.setCategoryLabels(number = it) }
         resumeCard.configure(
             number = config.number,
             offer = config.offer,
@@ -215,6 +225,7 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
         currentPixCode = config.pixCode
         pixCodeLabel.text = config.pixCode
         qrCodeImageView.setImageBitmap(generateQrCode(config.pixCode))
+        refresh()
     }
 
     override fun applyTheme(theme: Theme) { refresh() }
@@ -313,7 +324,7 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
         pixTitleLabel.setTextColor(DSSColors.textPrimary())
         pixCodeLabel.setTextColor(DSSColors.textSecondary())
         // iOS: warningLabel.textColor = UIColor(red: 0.7, green: 0.1, blue: 0.1, alpha: 1.0) (literal, não token)
-        warningLabel.setTextColor(PIX_RED)
+        warningLabel.setTextColor(if (useBrandColors) DSSColors.error() else PIX_RED)
 
         pixContainer.background = DrawableFactory.rounded(
             context = context,
@@ -324,11 +335,11 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
         // iOS: copyButton.backgroundColor = UIColor(red: 0.7, green: 0.1, blue: 0.1, alpha: 1.0) (literal, não token)
         copyButton.background = DrawableFactory.rounded(
             context = context,
-            backgroundColor = PIX_RED,
+            backgroundColor = if (useBrandColors) DSSColors.primaryButton() else PIX_RED,
             cornerRadiusDp = 8f,
         )
         // iOS: copyButton.setTitleColor(.white, ...) (literal branco, não token)
-        copyButton.setTextColor(Color.WHITE)
+        copyButton.setTextColor(if (useBrandColors) DSSColors.buttonText() else Color.WHITE)
 
         instructionsStack.children().forEach { v ->
             if (v is TextView) v.setTextColor(DSSColors.textSecondary())

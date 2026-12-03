@@ -111,7 +111,9 @@ class DSSPaymentSelectionView @JvmOverloads constructor(
         addView(rootStack, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val hPad = 16f.dpToPx(context)
         val vPad = 20f.dpToPx(context)
-        rootStack.setPadding(0, vPad, 0, 0)
+        // Respiro embaixo igual ao de cima: sem ele o último cartão encostava na borda
+        // arredondada do container e parecia cortado.
+        rootStack.setPadding(0, vPad, 0, vPad)
 
         // Fixed section (Pix + new card)
         fixedStack.setPadding(hPad, 0, hPad, 0)
@@ -234,16 +236,17 @@ class DSSPaymentSelectionView @JvmOverloads constructor(
     }
 
     private fun updateRecyclerHeight() {
+        // Altura estimada (56dp por cartão) só decide se passa do limite: abaixo dele a lista
+        // usa wrap_content e o RecyclerView mede a altura real. A conta fixa cortava o último
+        // cartão quando a célula media mais que 56dp (fonte maior, borda de seleção).
         val cardHeight = 56f.dpToPx(context)
         val spacing = 12f.dpToPx(context)
         val n = creditCards.size
         val maxHeight = 300f.dpToPx(context)
-        val target = if (n == 0) 0 else {
-            (n * cardHeight + (n - 1) * spacing).coerceAtMost(maxHeight)
-        }
+        val estimated = if (n == 0) 0 else n * cardHeight + (n - 1) * spacing
         creditCardsRecycler.visibility = if (n == 0) View.GONE else View.VISIBLE
         val lp = creditCardsRecycler.layoutParams
-        lp.height = target
+        lp.height = if (estimated > maxHeight) maxHeight else LinearLayout.LayoutParams.WRAP_CONTENT
         creditCardsRecycler.layoutParams = lp
     }
 

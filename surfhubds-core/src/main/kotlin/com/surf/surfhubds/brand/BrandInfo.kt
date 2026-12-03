@@ -286,7 +286,7 @@ data class BrandInfo(
                 carouselText3 = "Faça a portabilidade e ganhe bônus de internet!",
                 termsAdesaoURL = "",
                 termsOfertaURL = "",
-                termsPrivacidadeURL = "",
+                termsPrivacidadeURL = "https://megasurfcelular.com.br/politica-de-privacidade/",
                 chatBotURL = "",
                 whatsApp = "",
                 forceUpdateURL = "",

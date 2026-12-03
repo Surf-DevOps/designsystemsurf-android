@@ -145,6 +145,7 @@ object DSSLoadingView {
         Brand.UBER -> "gif_uber"
         Brand.AGI -> "gif_agi"
         Brand.CHIPDASAUDE -> "gif_chipdasaude"
+        Brand.HALOU -> "gif_halou"
     }
 
     /** GIF animado 80x80, `scaleAspectFit` → `FIT_CENTER`, carregado via Glide. */

@@ -280,6 +280,22 @@ data class BrandInfo(
                 scheduleEligible = false,
                 recurrenceEligible = false,
             )
+            Brand.HALOU -> BrandInfo(
+                carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",
+                carouselText2 = "Programa suas recargas e fique sempre conectado",
+                carouselText3 = "Faça a portabilidade e ganhe bônus de internet!",
+                termsAdesaoURL = "",
+                termsOfertaURL = "",
+                termsPrivacidadeURL = "",
+                chatBotURL = "",
+                whatsApp = "",
+                forceUpdateURL = "",
+                coMvno = "1456",
+                mvnoName = "Halou",
+                noMvno = "Halou",
+                scheduleEligible = false,
+                recurrenceEligible = false,
+            )
             Brand.DEFAULT -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",
                 carouselText2 = "Programe suas recargas e fique sempre conectado",

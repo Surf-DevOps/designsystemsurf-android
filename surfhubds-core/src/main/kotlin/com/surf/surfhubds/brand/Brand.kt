@@ -17,6 +17,7 @@ enum class Brand(val raw: String) {
     CRUZVERMELHA("cruzvermelha"),
     AGI("agi"),
     CHIPDASAUDE("chipdasaude"),
+    HALOU("halou"),
     DEFAULT("default");
 
     companion object {

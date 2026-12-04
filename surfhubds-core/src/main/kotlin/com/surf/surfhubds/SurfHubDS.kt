@@ -26,6 +26,7 @@ import com.surf.surfhubds.theme.brands.PagueMenosTheme
 import com.surf.surfhubds.theme.brands.PernambucanasChipTheme
 import com.surf.surfhubds.theme.brands.UberTheme
 import com.surf.surfhubds.theme.brands.HalouTheme
+import com.surf.surfhubds.theme.brands.iDinTheme
 import com.surf.surfhubds.tokens.ColorScheme
 
 /**
@@ -107,6 +108,7 @@ object SurfHubDS {
         Brand.AGI -> AGITheme()
         Brand.CHIPDASAUDE -> ChipDaSaudeTheme()
         Brand.HALOU -> HalouTheme()
+        Brand.IDIN -> iDinTheme()
         Brand.DEFAULT -> DefaultTheme()
     }
 }

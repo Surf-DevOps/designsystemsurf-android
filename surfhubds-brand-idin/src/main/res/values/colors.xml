@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Gerado pelo brand-builder para "iDin" (slug: idin). -->
 <resources>
-    <color name="primary">#FFFFFF</color>
+    <color name="primary">#0011FA</color>
     <color name="onPrimary">#FFFFFF</color>
     <color name="primaryContainer">#FFFFFF</color>
-    <color name="onPrimaryContainer">#FFFFFF</color>
-    <color name="secondary">#FFFFFF</color>
+    <color name="onPrimaryContainer">#0D0D0D</color>
+    <color name="secondary">#FF0000</color>
     <color name="onSecondary">#FFFFFF</color>
     <color name="secondaryContainer">#FFFFFF</color>
-    <color name="onSecondaryContainer">#FFFFFF</color>
+    <color name="onSecondaryContainer">#0D0D0D</color>
     <color name="surface">#FFFFFF</color>
-    <color name="onSurface">#FFFFFF</color>
+    <color name="onSurface">#0D0D0D</color>
     <color name="surfaceVariant">#FFFFFF</color>
     <color name="onSurfaceVariant">#757575</color>
-    <color name="background">#FFFFFF</color>
-    <color name="onBackground">#FFFFFF</color>
+    <color name="background">#EDEDED</color>
+    <color name="onBackground">#0D0D0D</color>
     <color name="error">#DC3545</color>
-    <color name="onError">#FFFFFF</color>
+    <color name="onError">#050505</color>
     <color name="outline">#595959</color>
     <color name="scrim">#000000</color>
 
     <!-- tokens DS -->
-    <color name="ds_primary">#FFFFFF</color>
-    <color name="ds_secondary">#FFFFFF</color>
-    <color name="ds_background">#FFFFFF</color>
+    <color name="ds_primary">#0011FA</color>
+    <color name="ds_secondary">#FF0000</color>
+    <color name="ds_background">#EDEDED</color>
     <color name="ds_background_secondary">#FFFFFF</color>
-    <color name="ds_text_primary">#FFFFFF</color>
+    <color name="ds_text_primary">#0D0D0D</color>
     <color name="ds_text_secondary">#757575</color>
     <color name="ds_surface">#FFFFFF</color>
-    <color name="ds_button_text">#FFFFFF</color>
-    <color name="ds_primary_button">#FFFFFF</color>
+    <color name="ds_button_text">#050505</color>
+    <color name="ds_primary_button">#1100FF</color>
     <color name="ds_error">#DC3545</color>
     <color name="ds_success">#28A745</color>
     <color name="ds_warning">#E08B00</color>

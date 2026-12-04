@@ -8,16 +8,16 @@ import com.surf.surfhubds.tokens.ColorValue
 // Gerado pelo brand-builder — espelho do iDinTheme.swift (iOS).
 class iDinTheme : DefaultTheme() {
     override fun buildColors(): ColorTokens = ColorTokens(
-        primary = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
-        secondary = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
-        primaryButton = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
-        buttonText = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
+        primary = ColorValue.fromHex("#0011FA", "#02277E"),
+        secondary = ColorValue.fromHex("#FF0000", "#E60000"),
+        primaryButton = ColorValue.fromHex("#1100FF", "#0F0250"),
+        buttonText = ColorValue.fromHex("#050505", "#0D0D0D"),
         surface = ColorValue.fromHex("#FFFFFF", "#1C1C1E"),
-        background = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
+        background = ColorValue.fromHex("#EDEDED", "#000000"),
         backgroundSecondary = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
         error = ColorValue.fromHex("#DC3545", "#E74C3C"),
         success = ColorValue.fromHex("#28A745", "#4CAF50"),
-        textPrimary = ColorValue.fromHex("#FFFFFF", "#FFFFFF"),
+        textPrimary = ColorValue.fromHex("#0D0D0D", "#B1ADDB"),
         textSecondary = ColorValue.fromHex("#757575", "#B0B0B0"),
         textTertiary = ColorValue.fromHex("#9E9E9E", "#808080"),
         textLink = ColorValue.fromHex("#1D4ED8", "#0A84FF"),

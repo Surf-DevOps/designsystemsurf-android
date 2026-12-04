@@ -127,7 +127,7 @@ data class BrandInfo(
                 termsAdesaoURL = "",
                 termsOfertaURL = "https://exemplo.com.br/regulamento-de-oferta",
                 termsPrivacidadeURL = "https://exemplo.com.br/politica-de-privacidade",
-                chatBotURL = "https://exemplo.com.br/chatbot",
+                chatBotURL = "https://omnichannel.l5.com.br/omnichannel_servicos/widget/webchat?tt=e2ce2835a221dd479ed5514565e3e24a&ct=c6506d1ad30d6c4eba0d903790d2f888&cc=false&ce=false&fs=1&uncache=202611413598865",
                 whatsApp = "5500000000000",
                 forceUpdateURL = "https://play.google.com/store/apps/details?id=br.com.surfmobile.matizconecta",
                 coMvno = "1126",

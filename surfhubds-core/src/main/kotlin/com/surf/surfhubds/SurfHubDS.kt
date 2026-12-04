@@ -108,7 +108,6 @@ object SurfHubDS {
         Brand.AGI -> AGITheme()
         Brand.CHIPDASAUDE -> ChipDaSaudeTheme()
         Brand.HALOU -> HalouTheme()
-        Brand.IDIN -> iDinTheme()
         Brand.DEFAULT -> DefaultTheme()
     }
 }

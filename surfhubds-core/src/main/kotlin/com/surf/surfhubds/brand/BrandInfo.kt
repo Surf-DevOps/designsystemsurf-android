@@ -296,22 +296,6 @@ data class BrandInfo(
                 scheduleEligible = false,
                 recurrenceEligible = false,
             )
-            Brand.IDIN -> BrandInfo(
-                carouselText1 = "A sua operadora de celular.",
-                carouselText2 = "Aqui você pode programar suas recargas e ficar sempre conectado.",
-                carouselText3 = "Além de acompanhar seu consumo e escolher entre os melhores planos pré do mercado!",
-                termsAdesaoURL = "https://megasurfcelular.com.br/termo-de-adesao/",
-                termsOfertaURL = "",
-                termsPrivacidadeURL = "https://megasurfcelular.com.br/politica-de-privacidade/",
-                chatBotURL = "https://omnichannel.l5.com.br/omnichannel_servicos/widget/webchat?tt=e2ce2835a221dd479ed5514565e3e24a&ct=3ea604bef997fd36b1ebf867f757e925&cc=false&ce=false&fs=1&uncache=2026915151223296",
-                whatsApp = "5511920933449",
-                forceUpdateURL = "",
-                coMvno = "1441",
-                mvnoName = "iDin",
-                noMvno = "iDin",
-                scheduleEligible = true,
-                recurrenceEligible = true,
-            )
             Brand.DEFAULT -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",
                 carouselText2 = "Programe suas recargas e fique sempre conectado",

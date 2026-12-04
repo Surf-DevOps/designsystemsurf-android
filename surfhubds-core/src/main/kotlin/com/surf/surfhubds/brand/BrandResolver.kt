@@ -46,7 +46,6 @@ object BrandResolver {
             "agi" in pkg -> Brand.AGI
             "chipdasaude" in pkg -> Brand.CHIPDASAUDE
             "halou" in pkg -> Brand.HALOU
-            "idin" in pkg -> Brand.IDIN
             else -> Brand.DEFAULT
         }
     }

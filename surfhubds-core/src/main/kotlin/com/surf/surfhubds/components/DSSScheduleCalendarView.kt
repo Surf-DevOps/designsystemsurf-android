@@ -191,6 +191,28 @@ class DSSScheduleCalendarView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Marca [date] (ex.: a data que o usuário já tinha escolhido, ao voltar para a tela) e abre
+     * o calendário no mês dela. Fora do intervalo do [configure] não faz nada. Não chama o
+     * [delegate]: quem seleciona pelo código já sabe a data.
+     */
+    fun select(date: Date) {
+        val c = Calendar.getInstance().apply { time = date }
+        val day = startOfDay(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH))
+        val min = minDate?.let { Calendar.getInstance().apply { time = it } } ?: return
+        val minDay = startOfDay(min.get(Calendar.YEAR), min.get(Calendar.MONTH), min.get(Calendar.DAY_OF_MONTH))
+        val max = maxDate ?: return
+        if (day.before(minDay) || day.after(max)) return
+        selectedDate = day
+        displayedMonth = c.get(Calendar.MONTH) + 1
+        displayedYear = c.get(Calendar.YEAR)
+        computeEnabledDays()
+        updateMonthLabel()
+        updateNavigationButtons()
+        buildDaysGrid()
+        updateDescriptionLabel()
+    }
+
     private fun startOfToday(): Date = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
@@ -306,7 +328,9 @@ class DSSScheduleCalendarView @JvmOverloads constructor(
         val month = cal.get(Calendar.MONTH) + 1
         val dateStr = String.format(Locale.US, "%02d/%02d", day, month)
         val prefix = AppStrings.brand(context, "schedule_calendar_activate_from_prefix", "Ativar programada a partir\ndo dia ")
-        val full = prefix + dateStr
+        // O Android corta o espaço final das strings do XML ("...do dia "): sem o trimEnd + " ",
+        // a data saía colada ("do dia07/12").
+        val full = prefix.trimEnd() + " " + dateStr
         val span = SpannableString(full)
         val start = full.indexOf(dateStr)
         if (start >= 0) {

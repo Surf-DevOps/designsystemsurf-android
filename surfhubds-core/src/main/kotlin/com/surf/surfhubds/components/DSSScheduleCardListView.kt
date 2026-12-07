@@ -107,6 +107,19 @@ class DSSScheduleCardListView @JvmOverloads constructor(
         reloadData()
     }
 
+    /**
+     * Seleciona o cartão de [id] (ex.: o recém-cadastrado). Sem efeito quando a seleção está
+     * travada ([showIsOnlyDefault]/[showOnlyRecurrenceCard]) ou o cartão não está na lista.
+     * Não chama o [delegate]: quem seleciona pelo código já sabe qual é.
+     */
+    fun selectCard(id: String) {
+        if (showIsOnlyDefault || showOnlyRecurrenceCard) return
+        val index = displayedCards().indexOfFirst { it.id == id }
+        if (index < 0) return
+        selectedIndex = index
+        reloadData()
+    }
+
     fun getSelectedCard(): CardModel? {
         val idx = selectedIndex ?: return null
         val displayed = displayedCards()

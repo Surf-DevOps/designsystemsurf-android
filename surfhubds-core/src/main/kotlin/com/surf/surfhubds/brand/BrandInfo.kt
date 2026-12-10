@@ -293,7 +293,7 @@ data class BrandInfo(
                 coMvno = "1456",
                 mvnoName = "Halou",
                 noMvno = "Halou",
-                scheduleEligible = false,
+                scheduleEligible = true,
                 recurrenceEligible = false,
             )
             Brand.DEFAULT -> BrandInfo(

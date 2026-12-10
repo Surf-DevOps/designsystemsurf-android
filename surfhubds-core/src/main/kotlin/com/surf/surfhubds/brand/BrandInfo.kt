@@ -277,8 +277,8 @@ data class BrandInfo(
                 coMvno = "1474",
                 mvnoName = "Chip da Saúde",
                 noMvno = "Chip da Saude",
-                scheduleEligible = false,
-                recurrenceEligible = false,
+                scheduleEligible = true,
+                recurrenceEligible = true,
             )
             Brand.HALOU -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",

@@ -294,7 +294,7 @@ data class BrandInfo(
                 mvnoName = "Halou",
                 noMvno = "Halou",
                 scheduleEligible = true,
-                recurrenceEligible = false,
+                recurrenceEligible = true,
             )
             Brand.DEFAULT -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",

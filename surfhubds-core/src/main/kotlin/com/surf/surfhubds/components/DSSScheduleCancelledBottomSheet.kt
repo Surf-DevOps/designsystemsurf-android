@@ -34,6 +34,8 @@ class DSSScheduleCancelledBottomSheet : BottomSheetDialogFragment() {
     var onFinish: (() -> Unit)? = null
     /** Drawable do "cancel_schedule" provido pelo módulo de brand. */
     var illustration: Drawable? = null
+    /** Benefícios perdidos; nulo usa os textos padrão (GB bônus, Renovações automáticas, Mais praticidade). */
+    var benefits: List<String>? = null
 
     private var didFire = false
 
@@ -87,7 +89,7 @@ class DSSScheduleCancelledBottomSheet : BottomSheetDialogFragment() {
 
         // iOS: stack vertical com linhas [ícone x.circle 18x18 systemGray] + [label systemFont 15 systemGray],
         // spacing 12 entre linhas, alinhamento .leading, bloco centralizado horizontalmente.
-        val benefits = listOf(AppStrings.brand(ctx, "schedule_benefit_gb_bonus", "GB bônus"), "Renovações automáticas", "Mais praticidade")
+        val benefits = this.benefits ?: listOf(AppStrings.brand(ctx, "schedule_benefit_gb_bonus", "GB bônus"), "Renovações automáticas", "Mais praticidade")
         val benefitsContainer = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.START
@@ -162,9 +164,11 @@ class DSSScheduleCancelledBottomSheet : BottomSheetDialogFragment() {
             activity: FragmentActivity,
             illustration: Drawable? = null,
             delegate: Delegate? = null,
+            benefits: List<String>? = null,
         ): DSSScheduleCancelledBottomSheet {
             val sheet = DSSScheduleCancelledBottomSheet()
             sheet.delegate = delegate
+            sheet.benefits = benefits
             sheet.illustration = illustration
             sheet.show(activity.supportFragmentManager, "DSSScheduleCancelledBottomSheet")
             return sheet

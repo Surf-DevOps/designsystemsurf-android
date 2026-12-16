@@ -40,6 +40,8 @@ class DSSScheduleCancelBottomSheet : BottomSheetDialogFragment() {
     var onConfirmCancellation: (() -> Unit)? = null
     /** Drawable do "keep_schedule" provido pelo módulo de brand. */
     var illustration: Drawable? = null
+    /** Benefícios listados; nulo usa os textos da marca (GB bônus, Renovações automáticas, Mais praticidade). */
+    var benefits: List<String>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?,
@@ -75,7 +77,7 @@ class DSSScheduleCancelBottomSheet : BottomSheetDialogFragment() {
             120f.dpToPx(ctx), 80f.dpToPx(ctx),
         ).apply { topMargin = 24f.dpToPx(ctx) })
 
-        val benefits = listOf(
+        val benefits = this.benefits ?: listOf(
             AppStrings.brand(ctx, "schedule_benefit_gb_bonus", "GB bônus"),
             AppStrings.brand(ctx, "schedule_benefit_auto_renewals", "Renovações automáticas"),
             AppStrings.brand(ctx, "schedule_benefit_more_convenience", "Mais praticidade"),
@@ -154,8 +156,10 @@ class DSSScheduleCancelBottomSheet : BottomSheetDialogFragment() {
             illustration: Drawable? = null,
             delegate: Delegate? = null,
             onConfirmCancellation: (() -> Unit)? = null,
+            benefits: List<String>? = null,
         ): DSSScheduleCancelBottomSheet {
             val sheet = DSSScheduleCancelBottomSheet()
+            sheet.benefits = benefits
             sheet.delegate = delegate
             sheet.onConfirmCancellation = onConfirmCancellation
             sheet.illustration = illustration

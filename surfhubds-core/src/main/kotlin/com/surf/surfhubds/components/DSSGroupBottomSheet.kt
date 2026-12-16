@@ -132,6 +132,8 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
         /** > 1: opções curtas em grade (ex.: dias do mês, 7 por linha) em vez de lista. */
         val choiceColumns: Int = 1,
         val input: Input? = null,
+        /** Texto curto na cor da marca acima do título ("Deseja seguir com a ação?"). */
+        val overline: String? = null,
     )
 
     enum class Event { PRIMARY, SECONDARY, ACTION }
@@ -163,11 +165,19 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
             })
         }
         val centered = spec.icon != null
+        spec.overline?.let {
+            root.addView(dssText(ctx, DSSWeight.REGULAR, 13f, DSSColors.primary()).apply {
+                text = it
+                gravity = if (centered) Gravity.CENTER else Gravity.START
+            }, matchWidthParams().apply { topMargin = (if (centered) 20f else 28f).dpToPx(ctx) })
+        }
         spec.title?.let {
             root.addView(dssText(ctx, DSSWeight.SEMIBOLD, 18f, DSSColors.textPrimary()).apply {
                 text = it
                 gravity = if (centered) Gravity.CENTER else Gravity.START
-            }, matchWidthParams().apply { topMargin = (if (centered) 20f else 28f).dpToPx(ctx) })
+            }, matchWidthParams().apply {
+                topMargin = if (spec.overline != null) 8f.dpToPx(ctx) else (if (centered) 20f else 28f).dpToPx(ctx)
+            })
         }
         spec.subtitle?.let {
             root.addView(dssText(ctx, DSSWeight.REGULAR, 13f, DSSColors.textSecondary()).apply {
@@ -513,6 +523,7 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
             "icon" to icon?.name,
             "title" to title,
             "subtitle" to subtitle,
+            "overline" to overline,
             "member" to member?.let { bundleOf("name" to it.name, "phone" to it.phone, "valueLabel" to it.valueLabel, "value" to it.value) },
             "compare" to planCompare?.let {
                 bundleOf("current" to it.current.toBundle(), "new" to it.new.toBundle())
@@ -560,6 +571,7 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
                 icon = b.getString("icon")?.let { Icon.valueOf(it) },
                 title = b.getString("title"),
                 subtitle = b.getString("subtitle"),
+                overline = b.getString("overline"),
                 member = b.getBundle("member")?.let {
                     Member(it.getString("name").orEmpty(), it.getString("phone").orEmpty(), it.getString("valueLabel"), it.getString("value"))
                 },

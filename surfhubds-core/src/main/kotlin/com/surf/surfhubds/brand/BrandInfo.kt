@@ -270,15 +270,15 @@ data class BrandInfo(
                 carouselText3 = "Faça a portabilidade e ganhe bônus de internet!",
                 termsAdesaoURL = "",
                 termsOfertaURL = "",
-                termsPrivacidadeURL = "",
+                termsPrivacidadeURL = "https://megasurfcelular.com.br/politica-de-privacidade/",
                 chatBotURL = "",
                 whatsApp = "",
                 forceUpdateURL = "",
                 coMvno = "1474",
                 mvnoName = "Chip da Saúde",
                 noMvno = "Chip da Saude",
-                scheduleEligible = false,
-                recurrenceEligible = false,
+                scheduleEligible = true,
+                recurrenceEligible = true,
             )
             Brand.HALOU -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",
@@ -293,8 +293,8 @@ data class BrandInfo(
                 coMvno = "1456",
                 mvnoName = "Halou",
                 noMvno = "Halou",
-                scheduleEligible = false,
-                recurrenceEligible = false,
+                scheduleEligible = true,
+                recurrenceEligible = true,
             )
             Brand.DEFAULT -> BrandInfo(
                 carouselText1 = "Aproveite os melhores planos com internet e ligações ilimitadas",

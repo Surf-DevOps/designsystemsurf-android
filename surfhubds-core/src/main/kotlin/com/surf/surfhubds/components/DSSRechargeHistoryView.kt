@@ -61,7 +61,24 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
          * linha mostra [vlCredito], como sempre mostrou.
          */
         val vlPago: Double? = null,
-    )
+        /** `desconto.vlBruto` do relatório v2: valor cheio, antes do cupom. */
+        val vlBruto: Double? = null,
+        /**
+         * `desconto.vlDesconto` do relatório v2. Maior que zero, junto de [vlBruto] e
+         * [vlPago], a linha vira a de recarga com desconto ("Pago R$ X - Desconto R$ Y") e
+         * ganha o link "Ver detalhes da recarga". Cupom estornado volta com zero.
+         */
+        val vlDesconto: Double? = null,
+        /**
+         * Forma de pagamento mostrada no pop-up de detalhes (ex.: "Cartão de crédito • Final
+         * 0000"). O relatório não traz o cartão; `null` esconde a seção.
+         */
+        val formaPagamento: String? = null,
+    ) {
+        /** `true` quando a recarga teve desconto vigente e o relatório trouxe os três valores. */
+        val hasDiscount: Boolean
+            get() = (vlDesconto ?: 0.0) > 0.0 && vlBruto != null && vlPago != null
+    }
 
     data class MonthGroup(
         val mes: String,
@@ -106,6 +123,12 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             field = value
             adapter.notifyDataSetChanged()
         }
+
+    /**
+     * Toque em "Ver detalhes da recarga" (só nas linhas com desconto). `null` (padrão) abre o
+     * [DSSRechargeDetailsPopup] na activity da view.
+     */
+    var onDetailsTap: ((Transacao) -> Unit)? = null
 
     /**
      * Validade (em dias) de cada plano, indexada por `coPlano`.
@@ -391,13 +414,40 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             val topMargin = if (position == 0) 0 else 12f.dpToPx(holder.itemView.context)
             (holder.itemView.layoutParams as? RecyclerView.LayoutParams)?.topMargin = topMargin
             when (val item = items[position]) {
-                is HistoryItem.Recharge ->
-                    holder.row.configure(item.transacao, validityDays(item.transacao), showsValueFor(item.transacao))
+                is HistoryItem.Recharge -> {
+                    val transacao = item.transacao
+                    holder.row.configure(transacao, validityDays(transacao), showsValueFor(transacao))
+                    holder.row.onDetailsTap = { showDetails(transacao) }
+                }
                 is HistoryItem.Event -> holder.row.configure(item.event, item.date)
             }
         }
 
         override fun getItemCount(): Int = items.size
+    }
+
+    private fun showDetails(item: Transacao) {
+        onDetailsTap?.let { return it(item) }
+        val activity = findActivity(context) ?: return
+        DSSRechargeDetailsPopup.present(
+            activity,
+            DSSRechargeDetailsPopup.Model(
+                subtitle = RechargeHistoryItemPresenter.title(context, item),
+                grossValue = item.vlBruto ?: item.vlCredito,
+                discountValue = item.vlDesconto ?: 0.0,
+                paidValue = item.vlPago ?: item.vlCredito,
+                paymentMethod = item.formaPagamento,
+            ),
+        )
+    }
+
+    private fun findActivity(ctx: Context): androidx.fragment.app.FragmentActivity? {
+        var c: Context? = ctx
+        while (c is android.content.ContextWrapper) {
+            if (c is androidx.fragment.app.FragmentActivity) return c
+            c = c.baseContext
+        }
+        return null
     }
 
     private class RowViewHolder(val row: RechargeHistoryItemRowView) : RecyclerView.ViewHolder(row)
@@ -542,6 +592,21 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             typeface = DSSFont.regular(context, 13f).typeface
             setSingleLine(false)
         }
+        private val detailsLink = TextView(context).apply {
+            textSize = 13f
+            typeface = DSSFont.medium(context, 13f).typeface
+            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            text = AppStrings.brand(context, "recharge_history_details_link", "Ver detalhes da recarga")
+            isClickable = true
+            isFocusable = true
+            visibility = View.GONE
+        }
+
+        /** Toque no link de detalhes; o adapter troca a cada bind. */
+        var onDetailsTap: (() -> Unit)? = null
+
+        /** Linha atual é de recarga com desconto: descrição em verde. */
+        private var discounted = false
 
         init {
             val pad = 16f.dpToPx(context)
@@ -595,6 +660,14 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply { topMargin = 4f.dpToPx(context) },
             )
+            textStack.addView(
+                detailsLink,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = 4f.dpToPx(context) },
+            )
+            detailsLink.setOnClickListener { onDetailsTap?.invoke() }
             container.addView(
                 textStack,
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -615,11 +688,24 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
         fun configure(item: Transacao, validityDays: Int, showsValue: Boolean) {
             // A view é reciclada: uma linha que mostrou evento volta ao ícone de recarga.
             iconImageView.setImageDrawable(loadDrawable(context, "ic_arrow_up"))
-            validityLabel.visibility = View.VISIBLE
-            titleLabel.text = RechargeHistoryItemPresenter.title(context, item)
             relativeTimeLabel.text = RechargeHistoryItemPresenter.relativeTime(item)
-            descriptionLabel.text = RechargeHistoryItemPresenter.description(context, item, showsValue)
-            validityLabel.text = RechargeHistoryItemPresenter.validity(context, item, validityDays)
+            discounted = item.hasDiscount
+            if (discounted) {
+                // Recarga com cupom: título com o valor cheio, "Pago R$ X - Desconto R$ Y" em
+                // verde e o link para o pop-up de detalhes, no lugar da validade.
+                titleLabel.text = RechargeHistoryItemPresenter.discountTitle(context, item)
+                descriptionLabel.text = RechargeHistoryItemPresenter.discountDescription(context, item)
+                validityLabel.text = ""
+                validityLabel.visibility = View.GONE
+                detailsLink.visibility = View.VISIBLE
+            } else {
+                titleLabel.text = RechargeHistoryItemPresenter.title(context, item)
+                descriptionLabel.text = RechargeHistoryItemPresenter.description(context, item, showsValue)
+                validityLabel.text = RechargeHistoryItemPresenter.validity(context, item, validityDays)
+                validityLabel.visibility = View.VISIBLE
+                detailsLink.visibility = View.GONE
+            }
+            refresh()
         }
 
         fun configure(event: RecurrenceEvent, date: Date) {
@@ -644,6 +730,9 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             relativeTimeLabel.text = RechargeHistoryItemPresenter.relativeTime(date)
             validityLabel.text = ""
             validityLabel.visibility = View.GONE
+            detailsLink.visibility = View.GONE
+            discounted = false
+            refresh()
         }
 
         override fun applyTheme(theme: Theme) { refresh() }
@@ -683,8 +772,9 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
             val primary = if (isDark) Color.WHITE else DSSColors.textPrimary()
             val secondary = if (isDark) Color.LTGRAY else DSSColors.textSecondary()
             titleLabel.setTextColor(primary)
-            descriptionLabel.setTextColor(primary)
+            descriptionLabel.setTextColor(if (discounted) DSSColors.success() else primary)
             validityLabel.setTextColor(primary)
+            detailsLink.setTextColor(primary)
             relativeTimeLabel.setTextColor(secondary)
         }
 
@@ -726,6 +816,25 @@ class DSSRechargeHistoryView @JvmOverloads constructor(
                 AppStrings.brand(context, "recharge_history_renewed_with_plan_format", "Seu plano %1\$s no valor de %2\$s foi renovado!", planName, value)
             }
         }
+
+        /** Título da linha com desconto: "Recarga de R$ 40,00" (valor cheio). */
+        fun discountTitle(context: Context, item: Transacao): String =
+            AppStrings.brand(
+                context,
+                "recharge_history_discount_title_format",
+                "Recarga de %1\$s",
+                CurrencyFormatter.brl(item.vlBruto ?: item.vlCredito),
+            )
+
+        /** "Pago R$ 35,00 - Desconto R$ 5,00". */
+        fun discountDescription(context: Context, item: Transacao): String =
+            AppStrings.brand(
+                context,
+                "recharge_history_discount_description_format",
+                "Pago %1\$s - Desconto %2\$s",
+                CurrencyFormatter.brl(item.vlPago ?: item.vlCredito),
+                CurrencyFormatter.brl(item.vlDesconto ?: 0.0),
+            )
 
         /** Variante de [description] sem o valor, para transações em que `showsValueFor` devolve `false`. */
         private fun descriptionWithoutValue(context: Context, item: Transacao): String {

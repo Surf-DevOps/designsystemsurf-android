@@ -66,7 +66,12 @@ object SurfHubDS {
         // Liga o chrome automático dos bottom sheets (cantos superiores arredondados +
         // blur atrás + dismiss ao tocar fora) para todas as Activities do app.
         (context.applicationContext as? Application)
-            ?.let { com.surf.surfhubds.util.DSSBottomSheetChrome.register(it) }
+            ?.let {
+                com.surf.surfhubds.util.DSSBottomSheetChrome.register(it)
+                // Overscroll elástico estilo iOS em todas as listas/scrolls das telas.
+                // Desligue com `DSSBounceOverscroll.isEnabled = false` antes desta chamada.
+                com.surf.surfhubds.util.DSSBounceOverscroll.register(it)
+            }
     }
 
     /**

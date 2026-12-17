@@ -39,6 +39,7 @@ dependencies {
     api(libs.androidx.constraintlayout)
     api(libs.androidx.recyclerview)
     api(libs.androidx.viewpager2)
+    implementation(libs.androidx.dynamicanimation)
     api(libs.androidx.lifecycle.runtime.ktx)
     api(libs.androidx.fragment.ktx)
     api(libs.glide)

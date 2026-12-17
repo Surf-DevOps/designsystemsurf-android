@@ -12,7 +12,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import com.bumptech.glide.Glide
@@ -65,7 +65,7 @@ class DSSScheduleRechargeSuccessView @JvmOverloads constructor(
     /** Handler chamado ao tocar no botão de fechar (X). */
     var onClose: (() -> Unit)? = null
 
-    private val scrollView = ScrollView(context).apply {
+    private val scrollView = NestedScrollView(context).apply {
         isVerticalScrollBarEnabled = false
     }
     private val contentStack = LinearLayout(context).apply {

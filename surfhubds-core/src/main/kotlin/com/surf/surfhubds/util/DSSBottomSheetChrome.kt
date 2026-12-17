@@ -65,6 +65,9 @@ object DSSBottomSheetChrome {
         // (idempotente: re-aplicar outline/clip é inofensivo.)
         val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
         if (sheet != null) {
+            // Overscroll elástico nas listas do sheet. No topo o BottomSheetBehavior continua
+            // consumindo o arrasto (nested scroll), então o sheet segue arrastável p/ fechar.
+            DSSBounceOverscroll.watch(sheet)
             val r = cornerRadiusDp.dpToPxFloat(sheet.context)
             sheet.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {

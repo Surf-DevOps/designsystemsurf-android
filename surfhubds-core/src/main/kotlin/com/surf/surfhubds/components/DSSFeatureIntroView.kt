@@ -9,7 +9,7 @@ import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
 import androidx.core.content.ContextCompat
 import com.surf.surfhubds.R
 import com.surf.surfhubds.font.DSSFont
@@ -83,7 +83,7 @@ class DSSFeatureIntroView @JvmOverloads constructor(
         })
         primaryButton.onTap = { onPrimary?.invoke() }
 
-        val scroll = ScrollView(ctx).apply {
+        val scroll = NestedScrollView(ctx).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
             addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))

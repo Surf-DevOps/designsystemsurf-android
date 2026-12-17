@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tags usadas pelo DSSBounceOverscroll (estado por view, sem WeakHashMap). -->
+    <item name="dss_bounce_overscroll" type="id" />
+    <item name="dss_bounce_overscroll_excluded" type="id" />
+    <item name="dss_bounce_overscroll_watcher" type="id" />
+</resources>

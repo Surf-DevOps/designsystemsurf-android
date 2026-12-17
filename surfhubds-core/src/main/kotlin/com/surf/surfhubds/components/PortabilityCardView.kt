@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.viewpager2.widget.ViewPager2
@@ -78,7 +78,7 @@ class PortabilityCardView @JvmOverloads constructor(
     var progressImages: ProgressImages = ProgressImages()
         set(value) { field = value; refreshProgressImage() }
 
-    private val scrollView = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
+    private val scrollView = NestedScrollView(context).apply { isVerticalScrollBarEnabled = false }
     private val contentColumn = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
     }

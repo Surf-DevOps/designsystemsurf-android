@@ -13,7 +13,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import com.google.zxing.BarcodeFormat
@@ -70,7 +70,7 @@ class DSSPixPaymentViewNew @JvmOverloads constructor(
 
     var delegate: DSSPixPaymentViewDelegate? = null
 
-    private val scrollView = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
+    private val scrollView = NestedScrollView(context).apply { isVerticalScrollBarEnabled = false }
     private val mainStack = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
     }

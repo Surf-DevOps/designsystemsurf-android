@@ -342,7 +342,7 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
     private fun memberBox(ctx: Context, member: Member): View = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        background = DrawableFactory.rounded(ctx, DSSColors.backgroundSecondary(), 10f)
+        background = DrawableFactory.rounded(ctx, DSSColors.cardBackground(), 10f)
         val p = 16f.dpToPx(ctx)
         setPadding(p, 14f.dpToPx(ctx), p, 14f.dpToPx(ctx))
         val size = 36f.dpToPx(ctx)
@@ -367,7 +367,7 @@ class DSSGroupBottomSheet : BottomSheetDialogFragment() {
 
     private fun infoBox(ctx: Context, note: String?, rows: List<InfoRow>): View = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
-        background = DrawableFactory.rounded(ctx, DSSColors.backgroundSecondary(), 10f)
+        background = DrawableFactory.rounded(ctx, DSSColors.cardBackground(), 10f)
         val p = 16f.dpToPx(ctx)
         setPadding(p, 4f.dpToPx(ctx), p, 4f.dpToPx(ctx))
         note?.let {

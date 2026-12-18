@@ -125,7 +125,7 @@ class DSSTabRow @JvmOverloads constructor(
             tab.contentDescription = tab.text
         }
         indicatorPaint.color = DSSColors.primary()
-        trackPaint.color = DSSColors.backgroundSecondary()
+        trackPaint.color = DSSColors.cardBackground()
         invalidate()
     }
 

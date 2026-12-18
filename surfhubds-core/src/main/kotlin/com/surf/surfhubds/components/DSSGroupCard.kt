@@ -164,7 +164,7 @@ class DSSGroupCard @JvmOverloads constructor(
         clipToOutline = true
         nameLabel.setTextColor(DSSColors.textPrimary())
         membersLabel.setTextColor(DSSColors.textSecondary())
-        infoBox.background = DrawableFactory.rounded(context, DSSColors.backgroundSecondary(), 8f)
+        infoBox.background = DrawableFactory.rounded(context, DSSColors.cardBackground(), 8f)
         val boxPadH = 14f.dpToPx(context)
         val boxPadV = 11f.dpToPx(context)
         infoBox.setPadding(boxPadH, boxPadV, boxPadH, boxPadV)

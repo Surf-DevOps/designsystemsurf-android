@@ -140,6 +140,15 @@ class DSSGroupMemberEditCard @JvmOverloads constructor(
         renderPlans()
     }
 
+    /** Troca só a lista de planos (ela depende do número): os campos e o foco ficam como estão. */
+    fun setPlans(plans: List<PlanOption>, selectedPlanId: String?) {
+        val selected = selectedPlanId ?: plans.firstOrNull()?.id
+        if (model.plans == plans && this.selectedPlanId == selected) return
+        model = model.copy(plans = plans, selectedPlanId = selected)
+        this.selectedPlanId = selected
+        renderPlans()
+    }
+
     fun setPhoneError(message: String?) = phoneField.setError(message)
 
     private fun renderPlans() {
@@ -226,7 +235,7 @@ class DSSGroupMemberEditCard @JvmOverloads constructor(
     }
 
     private fun refresh() {
-        background = DrawableFactory.rounded(context, DSSColors.backgroundSecondary(), 8f)
+        background = DrawableFactory.rounded(context, DSSColors.cardBackground(), 8f)
         removeButton.setColorFilter(DSSColors.error())
     }
 }

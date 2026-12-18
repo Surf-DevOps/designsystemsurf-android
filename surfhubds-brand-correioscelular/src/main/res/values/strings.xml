@@ -855,4 +855,13 @@
     <string name="recurrence_history_card_changed_title">Alteração de cartão da programada</string>
     <string name="recurrence_history_card_changed_description">A cobrança da sua programada passou para outro cartão.</string>
     <string name="recurrence_history_billing_day_changed_title">Alteração de data da programada</string>
+
+    <!-- Benefícios da Oferta Família ("título|detalhe"); sem esta lista o app usa os do catálogo. -->
+    <string-array name="family_offer_benefits">
+        <item>Desconto na compra de aparelhos|Com o Correios Celular.</item>
+        <item>Internet que acumula|para o mês seguinte.</item>
+        <item>Ligações e SMS ilimitados|usando o código 41.</item>
+        <item>100 SMS|para qualquer operadora.</item>
+        <item>Clube de benefícios|com vantagens exclusivas.</item>
+    </string-array>
 </resources>

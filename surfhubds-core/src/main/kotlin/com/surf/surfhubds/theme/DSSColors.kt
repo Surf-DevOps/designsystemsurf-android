@@ -7,6 +7,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
+import com.surf.surfhubds.tokens.ColorScheme
 
 /**
  * Atalho pros tokens semânticos da brand atual (`ThemeManager.theme`).
@@ -44,6 +45,22 @@ object DSSColors {
      */
     @ColorInt fun dividerStrong(): Int = ColorUtils.setAlphaComponent(textTertiary(), 0x40)
 
+    /**
+     * Fundo dos cards neutros. É o [backgroundSecondary]; nos temas escuros em que ele é igual ao
+     * [background] (Uber), clareia o fundo com a cor do texto para o card não sumir.
+     */
+    @ColorInt fun cardBackground(): Int {
+        val page = ColorUtils.setAlphaComponent(background(), 0xFF)
+        val card = backgroundSecondary()
+        if (scheme == ColorScheme.LIGHT || ColorUtils.calculateContrast(ColorUtils.setAlphaComponent(card, 0xFF), page) >= MIN_CARD_CONTRAST) return card
+        return ColorUtils.blendARGB(page, textPrimary(), 0.1f)
+    }
+
+    /** Peça clara nos dois temas (botão de uma chave desligada): o fundo no claro, o texto secundário no escuro. */
+    @ColorInt fun switchThumbOff(): Int = if (scheme == ColorScheme.LIGHT) background() else textSecondary()
+
+    private const val MIN_CARD_CONTRAST = 1.05
+
     /** Contorno discreto de campos, pílulas e seleção; no claro dá ~#C5C5C5. */
     @ColorInt fun borderSubtle(): Int = ColorUtils.setAlphaComponent(textTertiary(), 0x99)
 
@@ -57,6 +74,9 @@ object DSSColors {
      * primary colorido e resolve o "branco no branco" das de primary branco.
      */
     @ColorInt fun contrastOnPrimary(): Int = contrastOn(primary())
+
+    /** Títulos e valores em destaque na cor da marca (`primary`, ou o texto comum se ela não se lê no fundo). */
+    @ColorInt fun emphasis(): Int = com.surf.surfhubds.components.DSSOfferColors.strong()
 
     /** Branco ou quase-preto, o que contrasta com [background] (limiar de luminância). */
     @ColorInt fun contrastOn(@ColorInt background: Int): Int =

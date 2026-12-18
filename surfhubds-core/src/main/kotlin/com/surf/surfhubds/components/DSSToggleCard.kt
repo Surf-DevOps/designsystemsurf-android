@@ -84,7 +84,7 @@ class DSSToggleCard @JvmOverloads constructor(
         descriptionLabel.setTextColor(DSSColors.textSecondary())
         // Ligada = verde do Figma (success); desligada = trilho cinza.
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        switch.thumbTintList = ColorStateList(states, intArrayOf(DSSColors.contrastOn(DSSColors.success()), DSSColors.background()))
+        switch.thumbTintList = ColorStateList(states, intArrayOf(DSSColors.contrastOn(DSSColors.success()), DSSColors.switchThumbOff()))
         switch.trackTintList = ColorStateList(
             states,
             intArrayOf(DSSColors.success(), ColorUtils.setAlphaComponent(DSSColors.textPrimary(), 50)),

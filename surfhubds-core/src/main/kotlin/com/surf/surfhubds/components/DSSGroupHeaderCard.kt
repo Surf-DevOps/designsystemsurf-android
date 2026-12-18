@@ -119,9 +119,9 @@ class DSSGroupHeaderCard @JvmOverloads constructor(
     override fun applyTheme(theme: Theme) { refresh() }
 
     private fun refresh() {
-        background = DrawableFactory.rounded(context, DSSColors.backgroundSecondary(), 10f)
+        background = DrawableFactory.rounded(context, DSSColors.cardBackground(), 10f)
         // Os avatares ficam sobre o cinza do card: a borda que separa os círculos usa essa cor.
-        avatars.ringColor = DSSColors.backgroundSecondary()
+        avatars.ringColor = DSSColors.cardBackground()
         editIcon.setColorFilter(DSSColors.textSecondary())
         nameLabel.setTextColor(DSSColors.textPrimary())
         valueText.setTextColor(DSSColors.textPrimary())

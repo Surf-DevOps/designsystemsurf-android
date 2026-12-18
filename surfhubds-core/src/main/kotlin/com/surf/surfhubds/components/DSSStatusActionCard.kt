@@ -44,7 +44,7 @@ class DSSStatusActionCard @JvmOverloads constructor(
     private val iconBox = FrameLayout(context)
     private val iconView = ImageView(context)
     private val titleLabel = dssText(context, DSSWeight.SEMIBOLD, 14f, DSSColors.textPrimary(), maxLines = 1)
-    private val subtitleLabel = dssText(context, DSSWeight.REGULAR, 11f, DSSColors.textSecondary(), maxLines = 2)
+    private val subtitleLabel = dssText(context, DSSWeight.REGULAR, 11f, DSSColors.textSecondary(), maxLines = 3)
     private val status = DSSStatusLabel(context)
     private val actionButton = DSSSecondaryButton(context).apply {
         applyPillStyle(heightDp = 38f, textSizeSp = 13f)
@@ -104,7 +104,7 @@ class DSSStatusActionCard @JvmOverloads constructor(
 
     private fun refresh() {
         background = DrawableFactory.rounded(context, DSSColors.background(), 10f, DSSColors.divider(), 1f)
-        iconBox.background = DrawableFactory.rounded(context, DSSColors.backgroundSecondary(), 6f)
+        iconBox.background = DrawableFactory.rounded(context, DSSColors.cardBackground(), 6f)
         iconView.setColorFilter(DSSColors.textPrimary())
         titleLabel.setTextColor(DSSColors.textPrimary())
         subtitleLabel.setTextColor(DSSColors.textSecondary())

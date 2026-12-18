@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coroa do titular da família. Cor aplicada por tint no componente. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M5,15L3,6l5.2,3.6L12,4l3.8,5.6L21,6l-2,9H5zM5,17h14v2H5V17z"/>
+</vector>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Menu exclusivo do Chip da Saude: ordem/nomes/icones proprios, com o item
+    "Saude" central (sem rota de navegacao ainda - so visual). NAO reaproveitar
+    para outras marcas; mudancas aqui sao intencionalmente especificas desta marca.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/homeFragment"
+        android:icon="@drawable/ic_chipdasaude_home"
+        android:title="Início" />
+    <item
+        android:id="@+id/consumptionFragment"
+        android:icon="@drawable/ic_chipdasaude_consumo"
+        android:title="@string/tab_consumption" />
+    <item
+        android:id="@+id/saudeFragment"
+        android:icon="@drawable/ic_chipdasaude_saude"
+        android:title="Saúde" />
+    <item
+        android:id="@+id/rechargeFragment"
+        android:icon="@drawable/ic_chipdasaude_recarga"
+        android:title="@string/tab_recharge" />
+    <item
+        android:id="@+id/menuFragment"
+        android:icon="@drawable/ic_chipdasaude_menu"
+        android:title="@string/tab_menu" />
+</menu>

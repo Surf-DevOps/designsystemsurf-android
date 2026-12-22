@@ -852,4 +852,14 @@
     <string name="recurrence_history_card_changed_title">Alteração de cartão da programada</string>
     <string name="recurrence_history_card_changed_description">A cobrança da sua programada passou para outro cartão.</string>
     <string name="recurrence_history_billing_day_changed_title">Alteração de data da programada</string>
+
+    <!-- E-mail obrigatorio - a Telemedicina (SSO MIMO) exige e-mail, e hoje a
+         ativacao nao coleta e-mail em nenhuma outra marca. Nao reaproveitar
+         para outras marcas. -->
+    <string name="create_customer_email_label">E-mail</string>
+    <string name="create_customer_email_placeholder">seu@email.com</string>
+    <string name="create_customer_required_email">Informe seu e-mail. Ele é necessário para acessar a Telemedicina.</string>
+    <string name="create_customer_invalid_email">Informe um e-mail válido.</string>
+    <string name="home_complete_profile_email_required_title">Complete seu cadastro</string>
+    <string name="home_complete_profile_email_required_message">Para usar a Telemedicina, você precisa cadastrar um e-mail. Toque em \"Completar perfil\" para adicionar agora.</string>
 </resources>

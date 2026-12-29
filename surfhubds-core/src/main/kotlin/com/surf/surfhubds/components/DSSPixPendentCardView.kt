@@ -18,6 +18,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.appcompat.widget.AppCompatButton
 import com.surf.surfhubds.font.DSSFont
+import com.surf.surfhubds.security.SurfSecureStorage
 import com.surf.surfhubds.theme.DSSColors
 import com.surf.surfhubds.theme.Theme
 import com.surf.surfhubds.theme.ThemeAware
@@ -126,6 +127,8 @@ class DSSPixPendentCardView @JvmOverloads constructor(
     }
 
     private var isExpanded: Boolean = false
+
+    private val secure by lazy { SurfSecureStorage.get(context) }
 
     private val prefs: SharedPreferences by lazy {
         context.applicationContext.getSharedPreferences(prefsPrefix, Context.MODE_PRIVATE)
@@ -453,13 +456,13 @@ class DSSPixPendentCardView @JvmOverloads constructor(
     // MARK: Persistence
 
     private fun savePersistedData() {
+        secure.putString(prefs, KEY_MSISDN, msisdn)
+        secure.putString(prefs, KEY_OFFER, offer)
+        secure.putString(prefs, KEY_PIX_CODE, pixCode)
         prefs.edit().apply {
             putBoolean(KEY_IS_PENDING, true)
             putLong(KEY_TARGET, targetTimestamp ?: 0L)
-            putString(KEY_MSISDN, msisdn)
-            putString(KEY_OFFER, offer)
             putInt(KEY_PRICE, priceInCents ?: 0)
-            putString(KEY_PIX_CODE, pixCode)
             apply()
         }
     }
@@ -472,10 +475,10 @@ class DSSPixPendentCardView @JvmOverloads constructor(
             return
         }
         targetTimestamp = savedTarget
-        msisdn = prefs.getString(KEY_MSISDN, null)
-        offer = prefs.getString(KEY_OFFER, null)
+        msisdn = secure.getString(prefs, KEY_MSISDN)
+        offer = secure.getString(prefs, KEY_OFFER)
         priceInCents = prefs.getInt(KEY_PRICE, 0)
-        pixCode = prefs.getString(KEY_PIX_CODE, null)
+        pixCode = secure.getString(prefs, KEY_PIX_CODE)
 
         val m = msisdn
         val o = offer
@@ -490,6 +493,9 @@ class DSSPixPendentCardView @JvmOverloads constructor(
     }
 
     private fun clearPersistedData() {
+        secure.putString(prefs, KEY_MSISDN, null)
+        secure.putString(prefs, KEY_OFFER, null)
+        secure.putString(prefs, KEY_PIX_CODE, null)
         prefs.edit().clear().apply()
         targetTimestamp = null
         msisdn = null
